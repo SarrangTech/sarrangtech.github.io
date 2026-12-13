@@ -512,6 +512,14 @@ footer p{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;colo
 <section id="projects">
   <div class="sh"><div class="snum">02 / ML PROJECTS</div><div class="stit">Click Any Card → Full Case Study</div></div>
   <div class="pg">
+    <div class="pc cg" onclick="openOv('mlr')">
+      <div class="pt">Apache Airflow · MLflow · Google Cloud Run · Governed MLOps</div>
+      <div class="pn">MLR Calculator</div>
+      <div class="ph">0.068 book-level MAE, +0.010 bias — every plan priced on its own, not the book average</div>
+      <p class="pd">End-to-end forecasting platform for Nonstop Health (industry partner, Northeastern MLOps course project): gated Airflow pipeline → credibility-blended model → bias-checked registry → live Cloud Run deployment with monthly monitoring.</p>
+      <div class="pills"><span class="pill">Apache Airflow</span><span class="pill">scikit-learn</span><span class="pill">Google Cloud Run</span></div>
+      <div class="psig"><span class="sc hot">10-section deep-dive</span><span class="sc">Live Demo</span><span class="sc">782 tests</span></div>
+    </div>
     <div class="pc cr" onclick="openOv('ignisai')">
       <div class="pt">Deep Learning · Computer Vision · Edge AI · IEEE</div>
       <div class="pn">IgnisAI</div>
@@ -2527,7 +2535,8 @@ const routeMap = {
   'featurestore': 'featurestore',
   'deliveryengine': 'deliveryengine',
   'docsagent': 'docsagent',
-  'clinicaltrial': 'clinicaltrial'
+  'clinicaltrial': 'clinicaltrial',
+  'mlr': 'mlr'
 };
 
 function toggleAbout() {
@@ -3548,6 +3557,136 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
     <div class="ostag">Stack</div><div class="ostit">Built With</div>
     <div class="olinks">
       <a href="https://github.com/SarrangTech/clinical-trial-supply-chain-anomaly-detection" class="olink pri" target="_blank">GitHub →</a>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="ov-mlr" class="ov">
+<button class="cbtn" onclick="closeOv()">← Back</button>
+<div class="oh" style="background:linear-gradient(155deg,#1a1406 0%,#080808 60%)">
+  <div class="otag" style="color:var(--g)">Apache Airflow · MLflow · Google Cloud Run · Governed MLOps</div>
+  <div class="oname">MLR Calculator — Full-Lifecycle MLR Forecasting for Self-Funded Health Plans</div>
+  <div class="ohead">Built for Nonstop Health (industry partner) as a Northeastern MLOps course project. The platform prices every self-funded employer plan on its own projected medical loss ratio — surfaced plan by plan, checked for bias, and approved before it serves — instead of hiding losing plans inside a healthy book average.</div>
+  <div class="omets">
+    <div class="omet"><div class="omn" style="color:var(--g)">0.068</div><div class="oml">Book-Level MAE</div></div>
+    <div class="omet"><div class="omn" style="color:var(--gr)">+0.010</div><div class="oml">Forecast Bias</div></div>
+    <div class="omet"><div class="omn" style="color:var(--b)">42</div><div class="oml">Candidates Evaluated</div></div>
+    <div class="omet"><div class="omn" style="color:var(--o)">21</div><div class="oml">Data-Quality Checks</div></div>
+    <div class="omet"><div class="omn" style="color:var(--r)">782</div><div class="oml">Tests Passing</div></div>
+  </div>
+</div>
+<div class="obody">
+  <div class="osec">
+    <div class="ostag">The Problem</div>
+    <div class="ostit">A Healthy Book Average Can Hide the Plans That Lose Money</div>
+    <div class="otxt">
+      <p>A medical loss ratio (MLR) compares what a health plan pays in medical claims against the funding set aside to pay them. Above 1.0, the plan pays out more than was funded. Nonstop Health administers self-funded employer plans with first-dollar coverage — an employer-funded card pays claims up front — so pricing accuracy is the business: price a group too low and the shortfall surfaces at renewal, when the only options are a price shock to the employer or absorbing the loss.</p>
+      <p>The traditional review is retrospective and book-level: one average MLR for the whole portfolio, computed after the fact. Averages hide dispersion. Profitable plans subsidize losing ones invisibly, and nobody can name which plans are underwater until it is too late to reprice them calmly. The MLR Calculator replaces that with a governed, per-plan forecast: every plan gets its own projected MLR, produced by a pipeline whose data, model, and release are each checked before anything reaches a decision-maker.</p>
+    </div>
+  </div>
+  <div class="osec">
+    <div class="ostag">Architecture</div>
+    <div class="ostit">Three Governed Layers — Data, Model, Release</div>
+    <div class="flow">
+      <div class="fstep"><div class="fsn">Pipeline</div><div class="fsname">Airflow DAG: 10 source files → Parquet fact table</div></div>
+      <div class="farr">→</div>
+      <div class="fstep"><div class="fsn">Gate</div><div class="fsname">21 data-quality checks + reconciliation vs. finance</div></div>
+      <div class="farr">→</div>
+      <div class="fstep"><div class="fsn">Model</div><div class="fsname">Credibility blend + KNN manual rate</div></div>
+      <div class="farr">→</div>
+      <div class="fstep"><div class="fsn">Registry</div><div class="fsname">Gated publish: bias slices, approval, rollback</div></div>
+      <div class="farr">→</div>
+      <div class="fstep"><div class="fsn">Serve</div><div class="fsname">FastAPI + Streamlit on Cloud Run, monthly monitoring</div></div>
+    </div>
+    <table class="ctbl">
+      <thead><tr><th>Layer</th><th>Component</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr><td>Data pipeline</td><td>data-pipeline/ (Airflow, 28 tasks, 5 stages)</td><td>Builds the fact table — one row per client × plan × measure × month, 35 columns under a versioned data contract</td></tr>
+        <tr class="hlrow"><td>Quality gate</td><td>Pandera + Evidently checks</td><td>21 checks block a bad snapshot before it can train or serve; reconciliation against finance's own report must be 100% explained</td></tr>
+        <tr><td>Model</td><td>model-development/</td><td>Credibility-blended projection with a KNN-estimated manual rate; every candidate tracked in MLflow</td></tr>
+        <tr class="hlrow"><td>Registry</td><td>registry.py on Google Cloud Storage</td><td>Versioned publishes with bias gates and rollback; approval is a recorded human decision, not a button</td></tr>
+        <tr><td>Serving</td><td>api/ + ui/ on Cloud Run</td><td>Snapshot-scoped API and web app; the demo serves the model's own forecast, never a mock</td></tr>
+        <tr class="hlrow"><td>Monitoring</td><td>Monthly check (GitHub Actions)</td><td>Re-scores accuracy, bias, and drift on the 10th of each month; a breach triggers retraining, never silent serving</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="osec">
+    <div class="ostag">The Model</div>
+    <div class="ostit">Credibility Blending — Trust Experience in Proportion to Its Volume</div>
+    <div class="otxt">
+      <p>Projected MLR = (Blended claims PMPM × Seasonality × Trend) ÷ Reserves PMPM. The blend is the actuarial credibility formula: Blended = Z × Experience + (1 − Z) × Manual, with Z = min(1, √(member-months ÷ 10,000)). A large group's own claims history dominates its forecast; a small group's forecast leans on the manual rate, because a handful of claims should not swing a price.</p>
+      <p>The manual rate is where the machine learning lives: a KNN estimate over similar clients, where distance combines group size (log member-months), size segment, and network type, and neighbors are weighted by similarity and volume. The neighbor count k is not hand-picked — a nested, causal selection rule re-chooses it at every forecast origin using only data that existed at that origin. Plan trend is applied by network (PPO 5%, EPO 5%, HMO 3%, POS 4%) and seasonality is estimated separately, so the three effects never contaminate each other.</p>
+    </div>
+    <div class="rgrid">
+      <div class="rcard"><div class="rn" style="color:var(--g)">Size</div><div class="rl">Average monthly member-months and its segment band — the credibility driver. A group of 100 members enrolled all year is size 100, not 1,200.</div></div>
+      <div class="rcard"><div class="rn" style="color:var(--gr)">Network</div><div class="rl">PPO, EPO, HMO, or POS — sets the trend rate and enters the KNN distance, so a plan is compared against plans that buy care the same way.</div></div>
+      <div class="rcard"><div class="rn" style="color:var(--b)">Tenure &amp; Renewal</div><div class="rl">Months with the administrator and the renewal month align the forecast origin to the decision it feeds: the renewal price.</div></div>
+    </div>
+  </div>
+  <div class="osec">
+    <div class="ostag">Evaluation &amp; Selection Gate</div>
+    <div class="ostit">Rolling-Origin Back-Testing, One Written Gate for Every Candidate</div>
+    <div class="otxt">
+      <p>All 42 candidates were scored the same way: rolling-origin back-testing over 8 forecast origins, each origin using only data available at that time — no look-ahead, anywhere. A challenger replaces the champion only if it beats the baseline on MAE on the same evaluation scope, holds |bias| ≤ 0.05, and records actuary acceptance. Metrics are never compared across different evaluation scopes.</p>
+    </div>
+    <table class="ctbl">
+      <thead><tr><th>Model</th><th>Client MAE</th><th>Bias</th><th>Book MAE</th></tr></thead>
+      <tbody>
+        <tr><td>v1 — credibility blend, pooled manual</td><td>0.357</td><td>−0.014</td><td>0.076</td></tr>
+        <tr class="hlrow"><td>v2 flat — renewal reserves held flat</td><td>0.362</td><td>+0.012</td><td>0.068</td></tr>
+        <tr><td>v2 full — projected renewal reserves</td><td>0.346</td><td>−0.119</td><td>0.129</td></tr>
+        <tr class="hlrow"><td><strong>v2_knn — KNN manual rate (champion)</strong></td><td><strong>0.361</strong></td><td><strong>+0.010</strong></td><td><strong>0.068</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="insight">The champion was promoted on estimator robustness, not a headline win: its MAE is statistically tied with the flat-reserves variant (bootstrap difference −0.0014, CI [−0.0039, +0.0006]), but the KNN manual rate degrades more gracefully on small and unusual groups. That reasoning is written into the model record — a tie disclosed is worth more than a win exaggerated. Every version is also checked across 52 fairness bias slices (minimum cell 2,400 member-months) before it may serve.</div>
+  </div>
+  <div class="osec">
+    <div class="ostag">Governance</div>
+    <div class="ostit">A Model Goes Live the Way a Drug Gets Approved, Not the Way an App Updates</div>
+    <div class="otxt">
+      <p>Publishing is gated in code. The registry refuses a version whose accuracy is worse than the serving model, and refuses any version carrying a flagged bias slice that a human has not explicitly acknowledged. Approval itself is deliberately manual: Nonstop's actuary reviews the quality-check results by email, and the approval is recorded against that exact version in the registry — status, approver, date. Rollback is a pointer move back to the previous version, drilled in CI on every run.</p>
+      <p>The gate has already fired in production conditions: on December 1, 2026, the monthly check detected bias drift (ALERT at +0.066 against a 0.05 limit), triggered a retrain, and the registry refused the retrained model over an unacknowledged bias slice. The existing model kept serving. The system chose a known model over a new one it could not vouch for — which is the entire point of building the gate.</p>
+    </div>
+  </div>
+  <div class="osec">
+    <div class="ostag">Deployment &amp; Monitoring</div>
+    <div class="ostit">Live on Cloud Run, Re-Scored Every Month</div>
+    <div class="otxt">
+      <p>The API (FastAPI) and web app (Streamlit) run as Docker containers on Google Cloud Run in us-east1, released by GitHub Actions using keyless Workload Identity Federation — no stored cloud keys anywhere in the pipeline. Infrastructure is Terraform; a $10 budget alert caps the project's cloud spend. The monthly check runs on the 10th and enforces three limits: MAE ≤ 0.40, |bias| ≤ 0.05, and drift share ≤ 0.5 (Evidently, over 10 columns). Breach any one and the retraining path opens; pass all three and the model keeps serving, untouched.</p>
+    </div>
+  </div>
+  <div class="osec">
+    <div class="ostag">Known Limitations</div>
+    <div class="ostit">Stated Plainly, the Way the Client Heard Them</div>
+    <div class="otxt"><p>Actuary acceptance of the champion is still pending — it serves the demo and anchors the handover, but no model in this system is called "approved" until Nonstop's actuary says so in writing. The champion's edge over the simplest variant is a robustness argument, not a measured accuracy win, and the record says so. One grouping the client asked about — true backend exposure, the unfunded part of a member's out-of-pocket maximum — waits on a funding figure only Nonstop can supply; the system keeps size and network grouping until then rather than substituting a proxy the client rejected.</p></div>
+    <div class="insight">The code and models belong to Nonstop Health under NDA, so there is no public repository for this project. This case study — architecture, method, and verified results — is the public record, and the live demo below runs on synthetic data only.</div>
+  </div>
+  <div class="osec">
+    <div class="ostag">Stack</div><div class="ostit">Built With</div>
+    <div class="tools">
+      <span class="ttag">Apache Airflow</span>
+      <span class="ttag">Python</span>
+      <span class="ttag">pandas</span>
+      <span class="ttag">scikit-learn</span>
+      <span class="ttag">MLflow</span>
+      <span class="ttag">Optuna</span>
+      <span class="ttag">SHAP</span>
+      <span class="ttag">Fairlearn</span>
+      <span class="ttag">Pandera</span>
+      <span class="ttag">Evidently</span>
+      <span class="ttag">FastAPI</span>
+      <span class="ttag">Streamlit</span>
+      <span class="ttag">Docker</span>
+      <span class="ttag">Google Cloud Run</span>
+      <span class="ttag">Google Cloud Storage</span>
+      <span class="ttag">Terraform</span>
+      <span class="ttag">GitHub Actions</span>
+      <span class="ttag">DVC</span>
+      <span class="ttag">pytest</span>
+    </div>
+    <div class="olinks">
+      <a href="https://mlr-ui-a5qs24n5ia-ue.a.run.app" class="olink pri" target="_blank">Live Demo →</a>
     </div>
   </div>
 </div>
