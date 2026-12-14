@@ -518,7 +518,7 @@ footer p{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;colo
       <div class="ph">0.068 book-level MAE, +0.010 bias — every plan priced on its own, not the book average</div>
       <p class="pd">End-to-end forecasting platform for Nonstop Health (industry partner, Northeastern MLOps course project): gated Airflow pipeline → credibility-blended model → bias-checked registry → live Cloud Run deployment with monthly monitoring.</p>
       <div class="pills"><span class="pill">Apache Airflow</span><span class="pill">scikit-learn</span><span class="pill">Google Cloud Run</span></div>
-      <div class="psig"><span class="sc hot">10-section deep-dive</span><span class="sc">Live Demo</span><span class="sc">782 tests</span></div>
+      <div class="psig"><span class="sc hot">11-section deep-dive</span><span class="sc">Live Demo</span><span class="sc">782 tests</span></div>
     </div>
     <div class="pc cr" onclick="openOv('ignisai')">
       <div class="pt">Deep Learning · Computer Vision · Edge AI · IEEE</div>
@@ -3584,6 +3584,25 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
       <p>A medical loss ratio (MLR) compares what a health plan pays in medical claims against the funding set aside to pay them. Above 1.0, the plan pays out more than was funded. Nonstop Health administers self-funded employer plans with first-dollar coverage — an employer-funded card pays claims up front — so pricing accuracy is the business: price a group too low and the shortfall surfaces at renewal, when the only options are a price shock to the employer or absorbing the loss.</p>
       <p>The traditional review is retrospective and book-level: one average MLR for the whole portfolio, computed after the fact. Averages hide dispersion. Profitable plans subsidize losing ones invisibly, and nobody can name which plans are underwater until it is too late to reprice them calmly. The MLR Calculator replaces that with a governed, per-plan forecast: every plan gets its own projected MLR, produced by a pipeline whose data, model, and release are each checked before anything reaches a decision-maker.</p>
     </div>
+  </div>
+  <div class="osec">
+    <div class="ostag">Before &amp; After</div>
+    <div class="ostit">A Semester of Weekly Meetings, Turned Into a System</div>
+    <div class="otxt">
+      <p>The method was never the team's invention. Nonstop's actuary priced renewals with a credibility method built over years of practice: blend a group's own claims experience with a manual rate, adjust for seasonality and trend, and judge how far each group's own data deserves to be trusted. The team's semester began with weekly meetings to learn that method the way it was actually practiced — the exceptions, the judgment calls, the reasons behind them — before a line of production code was written.</p>
+      <p>Then the work changed character: take a method that lived in one expert's judgment and rebuild it as a system, one that runs the same way every month, for every plan, with its evidence attached. That is the transformation:</p>
+    </div>
+    <table class="ctbl">
+      <thead><tr><th></th><th>Before — the actuary's process</th><th>After — the system</th></tr></thead>
+      <tbody>
+        <tr><td>Where the method lived</td><td>In the actuary's judgment, applied group by group at renewal</td><td>In code: the same method runs identically for every plan, every month, on a schedule</td></tr>
+        <tr><td>Proving the numbers</td><td>Inputs tied back to finance's report by hand</td><td>A 21-check quality gate reconciles every snapshot to finance's report automatically — and blocks anything that does not tie out</td></tr>
+        <tr><td>Trusting the model</td><td>Trust rested on the actuary's track record with the method</td><td>Trust is measured: 42 candidates back-tested over 8 rolling origins, 52 fairness slices checked, one written gate before anything serves</td></tr>
+        <tr><td>Catching change</td><td>A shift in the book surfaced at the next renewal</td><td>Monthly monitoring tracks accuracy, bias, and drift against fixed limits; a breach triggers retraining, and a model that fails the gate never replaces the one serving</td></tr>
+        <tr><td>Getting an answer</td><td>Ask the actuary</td><td>A live API and web app answer per plan, on demand — the actuary approves what serves; the system does the rest</td></tr>
+      </tbody>
+    </table>
+    <div class="insight">The value was never a new model. It was taking a method one expert could run and making it something the business can run: scalable across every plan, reliable because every step is checked, automated because none of it waits on a person. The actuary's judgment did not leave the process — it moved to where judgment belongs: approving what the evidence supports.</div>
   </div>
   <div class="osec">
     <div class="ostag">Architecture</div>
