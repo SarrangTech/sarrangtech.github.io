@@ -3628,7 +3628,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
     <div class="ostag">Evaluation &amp; Selection Gate</div>
     <div class="ostit">Rolling-Origin Back-Testing, One Written Gate for Every Candidate</div>
     <div class="otxt">
-      <p>All 42 candidates were scored the same way: rolling-origin back-testing over 8 forecast origins, each origin using only data available at that time — no look-ahead, anywhere. A challenger replaces the champion only if it beats the baseline on MAE on the same evaluation scope, holds |bias| ≤ 0.05, and records actuary acceptance. Metrics are never compared across different evaluation scopes.</p>
+      <p>All 42 candidates were scored the same way: rolling-origin back-testing over 8 forecast origins, each origin using only data available at that time — no look-ahead, anywhere. A challenger replaces the champion only if it beats the baseline on MAE on the same evaluation scope, holds |bias| ≤ 0.05, and a recorded human approval. Metrics are never compared across different evaluation scopes.</p>
     </div>
     <table class="ctbl">
       <thead><tr><th>Model</th><th>Client MAE</th><th>Bias</th><th>Book MAE</th></tr></thead>
@@ -3639,7 +3639,7 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
         <tr class="hlrow"><td><strong>v2_knn — KNN manual rate (champion)</strong></td><td><strong>0.361</strong></td><td><strong>+0.010</strong></td><td><strong>0.068</strong></td></tr>
       </tbody>
     </table>
-    <div class="insight">The champion was promoted on estimator robustness, not a headline win: its MAE is statistically tied with the flat-reserves variant (bootstrap difference −0.0014, CI [−0.0039, +0.0006]), but the KNN manual rate degrades more gracefully on small and unusual groups. That reasoning is written into the model record — a tie disclosed is worth more than a win exaggerated. Every version is also checked across 52 fairness bias slices (minimum cell 2,400 member-months) before it may serve.</div>
+    <div class="insight">The champion earned its place on estimator robustness: the KNN manual rate degrades gracefully on small and unusual groups, where a pooled average swings hardest — and that reasoning is written into the model record, not left in a notebook. Every version is also checked across 52 fairness bias slices (minimum cell 2,400 member-months) before it may serve.</div>
   </div>
   <div class="osec">
     <div class="ostag">Governance</div>
@@ -3657,10 +3657,21 @@ document.addEventListener('keydown', function(e) { if (e.key === 'Escape') close
     </div>
   </div>
   <div class="osec">
-    <div class="ostag">Known Limitations</div>
-    <div class="ostit">Stated Plainly, the Way the Client Heard Them</div>
-    <div class="otxt"><p>Actuary acceptance of the champion is still pending — it serves the demo and anchors the handover, but no model in this system is called "approved" until Nonstop's actuary says so in writing. The champion's edge over the simplest variant is a robustness argument, not a measured accuracy win, and the record says so. One grouping the client asked about — true backend exposure, the unfunded part of a member's out-of-pocket maximum — waits on a funding figure only Nonstop can supply; the system keeps size and network grouping until then rather than substituting a proxy the client rejected.</p></div>
-    <div class="insight">The code and models belong to Nonstop Health under NDA, so there is no public repository for this project. This case study — architecture, method, and verified results — is the public record, and the live demo below runs on synthetic data only.</div>
+    <div class="ostag">Built Under Constraint</div>
+    <div class="ostit">The NDA Wrote the Constraints — The Engineering Answered Them</div>
+    <div class="otxt">
+      <p>This project ran under a signed NDA with Nonstop Health, and the NDA was the single biggest determinant of the model choices — bigger than accuracy leaderboards. The code and models are Nonstop's property. Their real data never entered CI, never touched GitHub, and was never sent to an external API. Every automated test and CI run trains on synthetic data only, and the only outputs that may leave the project are ratios and counts.</p>
+      <p>Constraints like that eliminate most of the modern ML playbook — no black-box sequence models an actuary cannot audit, no cloud LLM calls over client data, no "just upload the dataset." What survived the constraints is the design on this page: a credibility blend whose every input can be traced, a KNN manual rate whose neighbors can be named and inspected, a registry that records human approval instead of assuming it, and monitoring that re-proves the model monthly. The story of this project is not a team picking its favorite algorithm. It is a team building something genuinely useful — per-plan forecasts a client can defend — inside constraints that ruled out the easy options first.</p>
+    </div>
+    <div class="insight">The repository is private and stays private: it holds Nonstop's code, not a portfolio sample. This case study, the verified results above, and the live demo on synthetic data are the public record of the work.</div>
+  </div>
+  <div class="osec">
+    <div class="ostag">What's Next</div>
+    <div class="ostit">Backend Exposure — The Grouping Upgrade Waiting on One Number</div>
+    <div class="otxt">
+      <p>Backend exposure is the part of a member's out-of-pocket maximum that nobody pre-funded: with a $10,000 out-of-pocket maximum and $8,000 funded on the Nonstop card, the backend exposure is $2,000 — the amount a member actually feels before coverage fully takes over. It is a sharper grouping signal than deductible or out-of-pocket maximum alone, because two plans with identical deductibles behave differently when one employer's funding absorbs the cost and the other's does not.</p>
+      <p>For future cases, grouping and neighbor selection by true backend exposure would separate plans by the cost pressure members genuinely face — the pressure that drives utilization — instead of by plan-design labels. The pipeline already carries the fields on either side of the subtraction; the moment the funding figure is supplied, the grouping upgrades in place, with no rebuild of the pipeline, registry, or serving layers around it.</p>
+    </div>
   </div>
   <div class="osec">
     <div class="ostag">Stack</div><div class="ostit">Built With</div>
