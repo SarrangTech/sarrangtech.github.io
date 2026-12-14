@@ -2595,14 +2595,14 @@ window.addEventListener('popstate', function(e) {
   }
 });
 
-(function() {
+document.addEventListener('DOMContentLoaded', function() {
   var path = window.location.pathname.replace(/^\//, '').replace(/\/$/, '');
   var r = new URLSearchParams(window.location.search).get('r');
   if (r) path = r.replace(/^\//, '').replace(/\/$/, '');
   if (path && routeMap[path]) {
     openOv(routeMap[path]);
   }
-})();
+});
 
 document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeOv(); });
 </script>
